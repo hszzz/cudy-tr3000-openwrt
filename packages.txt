@@ -1,0 +1,17 @@
+# One package per line. Lines beginning with # are ignored.
+# Prefix a package with '-' to remove it from the ImageBuilder defaults.
+
+luci
+luci-ssl
+curl
+ca-bundle
+nano-full
+tcpdump
+ip-full
+ipset
+kmod-nft-tproxy
+kmod-nft-socket
+wireguard-tools
+luci-proto-wireguard
+sqm-scripts
+luci-app-sqm
