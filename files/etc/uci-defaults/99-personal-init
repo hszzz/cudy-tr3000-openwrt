@@ -1,0 +1,12 @@
+#!/bin/sh
+
+# Keep first boot intentionally conservative.
+# Add personal network/VLAN/proxy defaults here only after the baseline image
+# has been verified on the target hardware.
+
+uci -q batch <<'EOF'
+set system.@system[0].hostname='TR3000-OpenWrt'
+commit system
+EOF
+
+exit 0
