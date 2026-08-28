@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OPENWRT_VERSION="${OPENWRT_VERSION:-25.12.2}"
+OPENWRT_VERSION="${OPENWRT_VERSION:-25.12.5}"
 TARGET="${TARGET:-mediatek}"
 SUBTARGET="${SUBTARGET:-filogic}"
-PROFILE="${1:-${PROFILE:-cudy_tr3000-v1}}"
+PROFILE="${1:-${PROFILE:-cudy_tr3000-v1-ubootmod}}"
 ARCH="x86_64"
 BASE_URL="https://downloads.openwrt.org/releases/${OPENWRT_VERSION}/targets/${TARGET}/${SUBTARGET}"
 IMAGEBUILDER="openwrt-imagebuilder-${OPENWRT_VERSION}-${TARGET}-${SUBTARGET}.Linux-${ARCH}"
@@ -26,6 +26,13 @@ mapfile -t PACKAGE_LINES < <(grep -Ev '^[[:space:]]*(#|$)' "${ROOT_DIR}/packages
 PACKAGES="${PACKAGE_LINES[*]}"
 
 cd "${IMAGEBUILDER}"
+
+if ! make info | grep -Fq "${PROFILE}"; then
+  echo "ERROR: profile '${PROFILE}' is not present in OpenWrt ${OPENWRT_VERSION} ImageBuilder." >&2
+  echo "Available Cudy TR3000 profiles:" >&2
+  make info | grep -i -A 3 -B 1 'cudy.*tr3000' >&2 || true
+  exit 1
+fi
 
 echo "Building OpenWrt ${OPENWRT_VERSION} for profile ${PROFILE}"
 make image \
