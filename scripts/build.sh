@@ -46,11 +46,14 @@ mod = mod.replace('IMAGE_SIZE := 65536k', 'IMAGE_SIZE := 114688k')
 text = text[:m.end()] + '\n' + mod + text[m.end():]
 mk.write_text(text)
 
-# Make runtime board scripts recognize cudy,tr3000-mod anywhere the stock v1 is handled.
-base_dir = Path('target/linux/mediatek/base-files')
+# Make all MediaTek runtime board scripts treat cudy,tr3000-mod exactly like stock TR3000 v1.
+# This must scan the whole target/linux/mediatek tree, not only mediatek/base-files,
+# because filogic-specific network/upgrade scripts live under mediatek/filogic/base-files.
+root = Path('target/linux/mediatek')
 needle = 'cudy,tr3000-v1|\\\n'
 replacement = 'cudy,tr3000-v1|\\\n\tcudy,tr3000-mod|\\\n'
-for path in base_dir.rglob('*'):
+patched = []
+for path in root.rglob('*'):
     if not path.is_file():
         continue
     try:
@@ -59,6 +62,15 @@ for path in base_dir.rglob('*'):
         continue
     if needle in s and 'cudy,tr3000-mod|\\\n' not in s:
         path.write_text(s.replace(needle, replacement))
+        patched.append(str(path))
+
+network = Path('target/linux/mediatek/filogic/base-files/etc/board.d/02_network')
+if 'cudy,tr3000-mod|\\\n' not in network.read_text():
+    raise SystemExit('Failed to patch filogic 02_network for cudy,tr3000-mod')
+
+print('Patched runtime board files:')
+for p in patched:
+    print('  ', p)
 PY
 
 rm -rf files
