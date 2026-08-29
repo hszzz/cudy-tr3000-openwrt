@@ -54,6 +54,11 @@ jobs:
           chmod +x scripts/build.sh
           ./scripts/build.sh
 
+      - name: Validate firmware
+        run: |
+          chmod +x scripts/validate-firmware.sh
+          ./scripts/validate-firmware.sh dist
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
